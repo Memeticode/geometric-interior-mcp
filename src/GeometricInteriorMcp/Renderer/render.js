@@ -26,10 +26,19 @@ window.renderGeometricImage = async function ({ config, randomize }) {
         ? randomRenderStillConfig(config)
         : config;
 
+    // renderStill includes scene setup, WebGL rendering, and PNG encoding.
+    const renderStarted = performance.now();
     const result = await renderStill(renderConfig);
+    const renderAndPngMs = performance.now() - renderStarted;
+    const base64Started = performance.now();
+    const imageBase64 = await blobToBase64(result.image);
 
     return {
-        imageBase64: await blobToBase64(result.image),
-        config: result.config
+        imageBase64,
+        config: result.config,
+        timings: {
+            renderAndPngMs,
+            base64Ms: performance.now() - base64Started
+        }
     };
 };

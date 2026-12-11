@@ -22,12 +22,14 @@ public static class GeometricImageTools
         GeometricImageRenderer renderer,
         [Description(
             "Optional fixed settings. Omit for a random 512-by-512 image.")]
-        ImageConfiguration? config = null)
+        ImageConfiguration? config = null,
+        CancellationToken cancellationToken = default)
     {
         return RenderImageAsync(
             renderer,
             config ?? new ImageConfiguration(),
-            randomize: true);
+            randomize: true,
+            cancellationToken);
     }
 
     [McpServerTool(Name = "generate_configured_image")]
@@ -43,17 +45,19 @@ public static class GeometricImageTools
         [Description(
             "Image settings. Omitted seeds default to 8, visual controls " +
             "to 0.5, and camera settings to 0.")]
-        ImageConfiguration config)
+        ImageConfiguration config,
+        CancellationToken cancellationToken = default)
     {
-        return RenderImageAsync(renderer, config, randomize: false);
+        return RenderImageAsync(renderer, config, randomize: false, cancellationToken);
     }
 
     private static async Task<CallToolResult> RenderImageAsync(
         GeometricImageRenderer renderer,
         ImageConfiguration config,
-        bool randomize)
+        bool randomize,
+        CancellationToken cancellationToken)
     {
-        var image = await renderer.RenderAsync(config, randomize);
+        var image = await renderer.RenderAsync(config, randomize, cancellationToken);
 
         return new CallToolResult
         {
