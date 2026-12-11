@@ -1,10 +1,21 @@
 using Microsoft.Playwright;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using GeometricInteriorMcp.Models;
 
 namespace GeometricInteriorMcp.Rendering;
 
 public sealed class GeometricImageRenderer
 {
-    public async Task<byte[]> RenderAsync()
+    private static readonly JsonSerializerOptions JsonOptions =
+    new(JsonSerializerDefaults.Web)
+    {
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+    };
+
+    public async Task<byte[]> RenderAsync(
+        ImageConfiguration config,
+        bool randomize)
     {
         var scriptPath = Path.Combine(
             AppContext.BaseDirectory,
@@ -38,30 +49,17 @@ public sealed class GeometricImageRenderer
             Path = scriptPath
         });
 
-        // These property names match the library's JavaScript config.
-        var config = new
-        {
-            locale = "en",
-            aspect = "1:1",
-            height = 512,
-            seed = new
-            {
-                arrangement = 4,
-                structure = 11,
-                detail = 7
-            },
-            controls = new
-            {
-                hue = 0.78,
-                density = 0.6,
-                bloom = 0.7
-            }
-        };
+        var requestJson = JsonSerializer.Serialize(
+            new { config, randomize },
+            JsonOptions);
 
         var base64 = await page.EvaluateAsync<string>(
-            "config => window.renderGeometricImage(config)",
-            config);
+            """
+            requestJson => window.renderGeometricImage(JSON.parse(requestJson))
+            """,
+            requestJson);
 
         return Convert.FromBase64String(base64);
     }
+
 }
