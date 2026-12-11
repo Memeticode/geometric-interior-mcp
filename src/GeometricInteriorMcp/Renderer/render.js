@@ -22,12 +22,14 @@ function blobToBase64(blob) {
 }
 
 window.renderGeometricImage = async function ({ config, randomize }) {
-    // Random mode preserves supplied settings and randomizes the rest.
-    // Configured mode lets renderStill apply its normal defaults.
-    const resolvedConfig = randomize
+    const renderConfig = randomize
         ? randomRenderStillConfig(config)
         : config;
 
-    const result = await renderStill(resolvedConfig);
-    return await blobToBase64(result.image);
+    const result = await renderStill(renderConfig);
+
+    return {
+        imageBase64: await blobToBase64(result.image),
+        config: result.config
+    };
 };

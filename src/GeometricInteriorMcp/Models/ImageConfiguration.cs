@@ -4,6 +4,9 @@ namespace GeometricInteriorMcp.Models;
 
 public sealed class ImageConfiguration
 {
+    [Description("Configuration format version. Currently only 1 is supported.")]
+    public int? Version { get; init; }
+
     [Description("Text locale: en, es, fr, it, zh, or ru.")]
     public string? Locale { get; init; }
 

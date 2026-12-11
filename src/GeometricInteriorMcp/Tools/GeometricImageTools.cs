@@ -3,6 +3,7 @@ using GeometricInteriorMcp.Models;
 using GeometricInteriorMcp.Rendering;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
+using System.Text.Json;
 
 namespace GeometricInteriorMcp.Tools;
 
@@ -13,8 +14,11 @@ public static class GeometricImageTools
     [Description(
         "Generates a random abstract geometric PNG. Optional configuration " +
         "fixes supplied values while unspecified seeds, visual controls, " +
-        "and camera settings are randomized.")]
-    public static Task<ImageContentBlock> GenerateRandomImage(
+        "and camera settings are randomized." + 
+        " Returns the image and its fully resolved configuration. " +
+        "To reproduce or modify an image, pass the returned config to " +
+        "generate_configured_image.")]
+    public static Task<CallToolResult> GenerateRandomImage(
         GeometricImageRenderer renderer,
         [Description(
             "Optional fixed settings. Omit for a random 512-by-512 image.")]
@@ -30,8 +34,11 @@ public static class GeometricImageTools
     [Description(
         "Generates an abstract geometric PNG using the supplied settings. " +
         "Unspecified settings use defaults, without randomization. " +
-        "Choose colors, geometry, light, and flow to express a visual mood.")]
-    public static Task<ImageContentBlock> GenerateConfiguredImage(
+        "Choose colors, geometry, light, and flow to express a visual mood." + 
+        " Returns the image and its fully resolved configuration. " +
+        "To reproduce or modify an image, pass the returned config to " +
+        "generate_configured_image.")]
+    public static Task<CallToolResult> GenerateConfiguredImage(
         GeometricImageRenderer renderer,
         [Description(
             "Image settings. Omitted seeds default to 8, visual controls " +
@@ -41,13 +48,23 @@ public static class GeometricImageTools
         return RenderImageAsync(renderer, config, randomize: false);
     }
 
-    private static async Task<ImageContentBlock> RenderImageAsync(
+    private static async Task<CallToolResult> RenderImageAsync(
         GeometricImageRenderer renderer,
         ImageConfiguration config,
         bool randomize)
     {
-        var pngBytes = await renderer.RenderAsync(config, randomize);
+        var image = await renderer.RenderAsync(config, randomize);
 
-        return ImageContentBlock.FromBytes(pngBytes, "image/png");
+        return new CallToolResult
+        {
+            Content =
+            [
+                ImageContentBlock.FromBytes(image.PngBytes, "image/png")
+            ],
+            StructuredContent = JsonSerializer.SerializeToElement(new
+            {
+                config = image.Config
+            })
+        };
     }
 }

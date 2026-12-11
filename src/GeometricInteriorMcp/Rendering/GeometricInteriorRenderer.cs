@@ -13,7 +13,7 @@ public sealed class GeometricImageRenderer
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
 
-    public async Task<byte[]> RenderAsync(
+    public async Task<RenderedImage> RenderAsync(
         ImageConfiguration config,
         bool randomize)
     {
@@ -53,13 +53,19 @@ public sealed class GeometricImageRenderer
             new { config, randomize },
             JsonOptions);
 
-        var base64 = await page.EvaluateAsync<string>(
+        var result = await page.EvaluateAsync<JsonElement>(
             """
             requestJson => window.renderGeometricImage(JSON.parse(requestJson))
             """,
             requestJson);
 
-        return Convert.FromBase64String(base64);
+        var imageBase64 = result.GetProperty("imageBase64").GetString()
+            ?? throw new InvalidOperationException(
+                "The renderer returned no image data.");
+
+        return new RenderedImage(
+            Convert.FromBase64String(imageBase64),
+            result.GetProperty("config").Clone());
     }
 
 }
