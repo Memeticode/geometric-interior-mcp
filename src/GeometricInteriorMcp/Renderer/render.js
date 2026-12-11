@@ -41,4 +41,4 @@ window.renderGeometricImage = async function ({ config, randomize }) {
             base64Ms: performance.now() - base64Started
         }
     };
-};
+}; 
