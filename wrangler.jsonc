@@ -13,8 +13,7 @@
     {
       "class_name": "GeometricInteriorContainer",
       "scheduling_policy": "durable_object",
-      "images": { "base": { "dockerfile": "./Dockerfile" } },
-      "max_instances": 1
+      "images": { "base": { "dockerfile": "./Dockerfile" } }
     }
   ],
   "durable_objects": {
