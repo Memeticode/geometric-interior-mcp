@@ -1,0 +1,14 @@
+{
+  "name": "geometric-interior-mcp-deployment",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check:worker": "node --check deploy/cloudflare/worker.mjs",
+    "deploy": "wrangler deploy",
+    "logs": "wrangler tail",
+    "test": "node --test deploy/cloudflare/worker.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  }
+}

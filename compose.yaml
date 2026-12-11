@@ -1,0 +1,14 @@
+services:
+  mcp:
+    image: geometric-interior-mcp:local
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile
+    init: true
+    ports:
+      - "127.0.0.1:5050:8080"
+    shm_size: "1gb"
+    mem_limit: "4g"
+    cpus: 2
+    restart: unless-stopped
