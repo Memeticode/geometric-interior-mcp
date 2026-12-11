@@ -10,5 +10,9 @@
     <PackageReference Include="Microsoft.Playwright" Version="1.65.2" />
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
   </ItemGroup>
-
+  <ItemGroup>
+    <None Update="Renderer\dist\renderer.js"
+          CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
