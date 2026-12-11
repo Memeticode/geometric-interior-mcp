@@ -15,4 +15,4 @@ public static class DiagnosticTools
     {
         return message;
     }
-}
+} 
